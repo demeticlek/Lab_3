@@ -1,9 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Lab_3</string>
-    <string name="enter_your_name">Entrez votre nom</string>
-    <string name="next">Suivant</string>
-    <string name="welcome">Bienvenue!</string>
-    <string name="thank_you">Merci</string>
-    <string name="dont_call_me_that">Ne m\'appelez pas comme ça</string>
+    <string name="app_name">Liste de tâches</string>
+    <string name="hint_type_here">Écrivez ici</string>
+    <string name="label_urgent">Urgent</string>
+    <string name="btn_add">Ajouter</string>
+    <string name="dialog_title">Voulez-vous supprimer ceci?</string>
+    <string name="dialog_message">La ligne sélectionnée est : </string>
+    <string name="btn_yes">Oui</string>
+    <string name="btn_no">Non</string>
 </resources>

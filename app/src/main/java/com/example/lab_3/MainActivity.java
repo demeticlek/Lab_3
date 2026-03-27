@@ -1,61 +1,62 @@
 package com.example.lab_3;
 
-import android.content.Intent;
-import android.content.SharedPreferences;
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ListView;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SwitchCompat;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    EditText editTextName;
-    Button buttonNext;
-    static final int REQUEST_CODE = 1;
+    ListView listView;
+    EditText editText;
+    SwitchCompat switchUrgent;
+    Button buttonAdd;
+
+    List<TodoItem> todoList = new ArrayList<>();
+    TodoAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        editTextName = findViewById(R.id.editTextName);
-        buttonNext = findViewById(R.id.buttonNext);
+        listView   = findViewById(R.id.listView);
+        editText   = findViewById(R.id.editText);
+        switchUrgent = findViewById(R.id.switchUrgent);
+        buttonAdd  = findViewById(R.id.buttonAdd);
 
+        adapter = new TodoAdapter(this, todoList);
+        listView.setAdapter(adapter);
 
-        SharedPreferences prefs = getSharedPreferences("MyPrefs", MODE_PRIVATE);
-        String savedName = prefs.getString("userName", null);
-        if (savedName != null) {
-            editTextName.setText(savedName);
-        }
-
-
-        buttonNext.setOnClickListener(v -> {
-            String name = editTextName.getText().toString();
-            Intent intent = new Intent(MainActivity.this, NameActivity.class);
-            intent.putExtra("name", name);
-            startActivityForResult(intent, REQUEST_CODE);
-        });
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        //  SharedPreferences'a record
-        SharedPreferences prefs = getSharedPreferences("MyPrefs", MODE_PRIVATE);
-        SharedPreferences.Editor editor = prefs.edit();
-        editor.putString("userName", editTextName.getText().toString());
-        editor.apply();
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQUEST_CODE) {
-            if (resultCode == 1) {
-
-                finish();
+        // Add butonuna tıklanınca
+        buttonAdd.setOnClickListener(v -> {
+            String text = editText.getText().toString().trim();
+            if (!text.isEmpty()) {
+                boolean isUrgent = switchUrgent.isChecked();
+                todoList.add(new TodoItem(text, isUrgent));
+                editText.setText("");
+                switchUrgent.setChecked(false);
+                adapter.notifyDataSetChanged();
             }
+        });
 
-        }
+        // Satıra uzun basınca AlertDialog
+        listView.setOnItemLongClickListener((parent, view, position, id) -> {
+            new AlertDialog.Builder(this)
+                    .setTitle(getString(R.string.dialog_title))
+                    .setMessage(getString(R.string.dialog_message) + position)
+                    .setPositiveButton(getString(R.string.btn_yes), (dialog, which) -> {
+                        todoList.remove(position);
+                        adapter.notifyDataSetChanged();
+                    })
+                    .setNegativeButton(getString(R.string.btn_no), null)
+                    .show();
+            return true;
+        });
     }
 }
